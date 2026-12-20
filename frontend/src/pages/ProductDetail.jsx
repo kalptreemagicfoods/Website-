@@ -3,13 +3,17 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Minus,
   Plus,
   ShoppingBag,
   ShieldCheck,
   Leaf,
   Truck,
-  Check
+  Check,
+  Image as ImageIcon
 } from "lucide-react";
 
 import { getProduct } from "../services/api";
@@ -22,49 +26,39 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
-  const [selectedImage, setSelectedImage] = useState("");
+  const [active, setActive] = useState(0);
 
   const { add } = useCart();
 
   useEffect(() => {
     setProduct(null);
     setError("");
-    setSelectedImage("");
+    setActive(0);
     setQty(1);
     setAdded(false);
 
     getProduct(slug)
-      .then((data) => {
-        setProduct(data);
-        setSelectedImage(data.image_url || data.image || "");
-      })
+      .then(setProduct)
       .catch((e) => setError(e.message));
   }, [slug]);
 
   if (error) {
     return (
-      <div className="pd-empty">
-        <h2>Something went wrong.</h2>
+      <div className="pdx-message">
+        <h2>Product unavailable</h2>
         <p>{error}</p>
-        <Link to="/shop" className="pd-primary-btn">
-          Back to collection
-        </Link>
+        <Link to="/shop">Back to collection</Link>
       </div>
     );
   }
 
   if (!product) {
-    return (
-      <div className="pd-loading">
-        <span />
-        Loading your selection...
-      </div>
-    );
+    return <div className="pdx-loading">Preparing your selection...</div>;
   }
 
   const mainImage = product.image_url || product.image;
 
-  const gallery = [
+  const images = [
     ...(mainImage
       ? [{
           id: "main",
@@ -79,163 +73,203 @@ export default function ProductDetail() {
         url: item.image_url || item.image,
         alt: item.image_alt || product.title
       }))
-  ];
-
-  const uniqueGallery = gallery.filter(
+  ].filter(
     (item, index, arr) =>
       arr.findIndex((img) => img.url === item.url) === index
   );
 
+  const currentImage = images[active];
   const available = product.stock > 0;
   const discount = Number(product.discount_percentage || 0);
 
-  return (
-    <main className="pd-page">
+  const previous = () => {
+    setActive((old) => (old - 1 + images.length) % images.length);
+  };
 
-      <div className="pd-top">
-        <Link to="/shop" className="pd-back">
+  const next = () => {
+    setActive((old) => (old + 1) % images.length);
+  };
+
+  return (
+    <main className="pdx-page">
+
+      <div className="pdx-topbar">
+        <Link to="/shop" className="pdx-back">
           <ArrowLeft size={16} />
-          Back to collection
+          Continue shopping
         </Link>
 
-        <div className="pd-breadcrumb">
-          <Link to="/">Home</Link>
-          <span>/</span>
-          <Link to="/shop">Shop</Link>
-          <span>/</span>
-          <span>{product.title}</span>
+        <div className="pdx-path">
+          HOME <span>/</span> COLLECTION <span>/</span> PRODUCT
         </div>
       </div>
 
-      <section className="pd-product-layout">
+      <section className="pdx-layout">
 
-        {/* PRODUCT GALLERY */}
-        <div className="pd-gallery">
+        {/* IMAGE SLIDER */}
+        <div className="pdx-gallery">
 
-          <div className="pd-main-image">
+          <div className="pdx-gallery-side">
 
-            {selectedImage ? (
-              <img
-                src={selectedImage}
-                alt={product.image_alt || product.title}
-                key={selectedImage}
-              />
-            ) : (
-              <div className="pd-no-image">
-                <Leaf size={42} />
-                <span>Kalptree Collection</span>
-              </div>
-            )}
-
-            {discount > 0 && (
-              <span className="pd-sale-badge">
-                SAVE {discount}%
-              </span>
-            )}
-
-            <span className="pd-image-caption">
-              KALPTREE COLLECTION
-            </span>
-          </div>
-
-          {uniqueGallery.length > 1 && (
-            <div className="pd-thumbnails">
-              {uniqueGallery.map((item, index) => (
+            <div className="pdx-vertical-thumbs">
+              {images.map((img, index) => (
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => setSelectedImage(item.url)}
-                  className={`pd-thumbnail ${
-                    selectedImage === item.url ? "active" : ""
-                  }`}
-                  aria-label={`View product image ${index + 1}`}
-                  aria-pressed={selectedImage === item.url}
+                  key={img.id}
+                  className={`pdx-thumb ${active === index ? "selected" : ""}`}
+                  onClick={() => setActive(index)}
+                  aria-label={`Show image ${index + 1}`}
                 >
-                  <img src={item.url} alt={item.alt} />
+                  <img src={img.url} alt={img.alt} />
                 </button>
               ))}
             </div>
-          )}
 
-          <div className="pd-gallery-note">
-            <ShieldCheck size={16} />
-            Carefully selected for your everyday wellness
+            <span className="pdx-side-label">
+              GALLERY
+            </span>
+
           </div>
 
+          <div className="pdx-slider">
+
+            {currentImage ? (
+              <img
+                key={currentImage.url}
+                className="pdx-slide-image"
+                src={currentImage.url}
+                alt={currentImage.alt}
+              />
+            ) : (
+              <div className="pdx-no-image">
+                <ImageIcon size={40} />
+                <span>Product image coming soon</span>
+              </div>
+            )}
+
+            <div className="pdx-image-top">
+              <span>01 — KALPTREE</span>
+              {discount > 0 && (
+                <span className="pdx-discount">
+                  {discount}% OFF
+                </span>
+              )}
+            </div>
+
+            {images.length > 1 && (
+              <>
+                <button
+                  className="pdx-arrow pdx-prev"
+                  onClick={previous}
+                  aria-label="Previous image"
+                  type="button"
+                >
+                  <ChevronLeft size={21} />
+                </button>
+
+                <button
+                  className="pdx-arrow pdx-next"
+                  onClick={next}
+                  aria-label="Next image"
+                  type="button"
+                >
+                  <ChevronRight size={21} />
+                </button>
+
+                <div className="pdx-slider-bottom">
+                  <div className="pdx-dots">
+                    {images.map((img, index) => (
+                      <button
+                        type="button"
+                        key={img.id}
+                        className={active === index ? "active" : ""}
+                        onClick={() => setActive(index)}
+                        aria-label={`Go to image ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+
+                  <span>
+                    {String(active + 1).padStart(2, "0")} /{" "}
+                    {String(images.length).padStart(2, "0")}
+                  </span>
+                </div>
+              </>
+            )}
+
+          </div>
         </div>
 
-        {/* PRODUCT INFORMATION */}
-        <div className="pd-info">
+        {/* PRODUCT DETAILS */}
+        <div className="pdx-details">
 
-          <div className="pd-category">
-            <span />
-            {product.category_name || "KALPTREE COLLECTION"}
+          <div className="pdx-intro">
+            <span className="pdx-overline">
+              <Leaf size={14} />
+              {product.category_name || "THE KALPTREE COLLECTION"}
+            </span>
+
+            <h1>{product.title}</h1>
+
+            {product.short_description && (
+              <p className="pdx-subtitle">
+                {product.short_description}
+              </p>
+            )}
           </div>
 
-          <h1>{product.title}</h1>
-
-          {product.short_description && (
-            <p className="pd-subtitle">
-              {product.short_description}
-            </p>
-          )}
-
-          <div className="pd-price-area">
-            <div className="pd-price">
+          <div className="pdx-price-block">
+            <div className="pdx-price">
               ₹{Number(product.price).toLocaleString("en-IN")}
             </div>
 
             {product.mrp &&
               Number(product.mrp) > Number(product.price) && (
-                <>
-                  <del>
-                    ₹{Number(product.mrp).toLocaleString("en-IN")}
-                  </del>
-                  <span className="pd-saving">
-                    {discount}% OFF
-                  </span>
-                </>
+                <del>
+                  ₹{Number(product.mrp).toLocaleString("en-IN")}
+                </del>
               )}
+
+            {discount > 0 && (
+              <span className="pdx-save">
+                SAVE {discount}%
+              </span>
+            )}
           </div>
 
-          <div className="pd-divider" />
+          <div className="pdx-rule" />
 
           {product.pack_size && (
-            <div className="pd-pack">
+            <div className="pdx-spec">
               <span>PACK SIZE</span>
               <strong>{product.pack_size}</strong>
             </div>
           )}
 
           {product.description && (
-            <div className="pd-description">
-              <h3>Product details</h3>
+            <div className="pdx-description">
+              <span className="pdx-section-label">
+                ABOUT THIS PRODUCT
+              </span>
               <p>{product.description}</p>
             </div>
           )}
 
-          <div className="pd-stock">
-            {available ? (
-              <>
-                <Check size={15} />
-                Available for order
-              </>
-            ) : (
-              <>
-                <span className="pd-stock-dot" />
-                Currently out of stock
-              </>
-            )}
+          <div className="pdx-availability">
+            <span className={available ? "pdx-green-dot" : "pdx-red-dot"} />
+            {available
+              ? "Ready to be added to your bag"
+              : "Currently out of stock"}
           </div>
 
-          <div className="pd-purchase">
+          <div className="pdx-buy-area">
 
-            <div className="pd-quantity">
+            <div className="pdx-qty">
               <button
                 type="button"
-                aria-label="Decrease quantity"
-                onClick={() => setQty(Math.max(1, qty - 1))}
                 disabled={qty <= 1}
+                onClick={() => setQty(Math.max(1, qty - 1))}
+                aria-label="Decrease quantity"
               >
                 <Minus size={15} />
               </button>
@@ -244,11 +278,11 @@ export default function ProductDetail() {
 
               <button
                 type="button"
-                aria-label="Increase quantity"
+                disabled={!available || qty >= product.stock}
                 onClick={() =>
                   setQty(Math.min(product.stock || 1, qty + 1))
                 }
-                disabled={!available || qty >= product.stock}
+                aria-label="Increase quantity"
               >
                 <Plus size={15} />
               </button>
@@ -256,7 +290,7 @@ export default function ProductDetail() {
 
             <button
               type="button"
-              className="pd-add-button"
+              className="pdx-add"
               disabled={!available}
               onClick={() => {
                 add(product, qty);
@@ -264,46 +298,42 @@ export default function ProductDetail() {
               }}
             >
               <ShoppingBag size={18} />
-              {available ? "Add to bag" : "Out of stock"}
+              {available ? "ADD TO BAG" : "OUT OF STOCK"}
+              {available && <ArrowRight size={17} />}
             </button>
 
           </div>
 
           {added && (
-            <div className="pd-added-message">
+            <div className="pdx-success">
               <Check size={16} />
-              Added to your bag.
-              <Link to="/cart">View bag <ArrowLeft size={13} /></Link>
+              Added successfully.
+              <Link to="/cart">View your bag <ArrowRight size={14} /></Link>
             </div>
           )}
 
-          <div className="pd-benefits">
-
+          <div className="pdx-services">
             <div>
-              <Truck size={19} />
+              <Truck size={20} />
               <span>
-                <strong>Delivery details</strong>
-                <small>Confirmed by our store team</small>
+                <strong>Delivery information</strong>
+                <small>Shipping confirmed by our team</small>
               </span>
             </div>
 
             <div>
-              <ShieldCheck size={19} />
+              <ShieldCheck size={20} />
               <span>
-                <strong>Order assistance</strong>
-                <small>Support from our team</small>
+                <strong>Customer assistance</strong>
+                <small>We're here to help with your order</small>
               </span>
             </div>
-
           </div>
 
-          <div className="pd-disclaimer">
-            <Leaf size={17} />
-            <p>
-              Product information is provided for general reference.
-              Always follow the product label and consult a qualified
-              professional when appropriate.
-            </p>
+          <div className="pdx-bottom-note">
+            Product information is provided for general reference.
+            Always follow the product label and consult a qualified
+            professional when appropriate.
           </div>
 
         </div>
