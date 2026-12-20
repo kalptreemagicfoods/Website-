@@ -13,7 +13,8 @@ import {
   Leaf,
   Truck,
   Check,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Maximize2,
 } from "lucide-react";
 
 import { getProduct } from "../services/api";
@@ -92,47 +93,28 @@ export default function ProductDetail() {
 
   return (
     <main className="pdx-page">
-
       <div className="pdx-topbar">
         <Link to="/shop" className="pdx-back">
           <ArrowLeft size={16} />
           Continue shopping
         </Link>
-
-        <div className="pdx-path">
-          HOME <span>/</span> COLLECTION <span>/</span> PRODUCT
-        </div>
+        <span className="pdx-path">
+          KALPTREE <span>/</span> COLLECTION <span>/</span> PRODUCT
+        </span>
       </div>
 
       <section className="pdx-layout">
-
-        {/* IMAGE SLIDER */}
+        {/* PRODUCT GALLERY */}
         <div className="pdx-gallery">
-
-          <div className="pdx-gallery-side">
-
-            <div className="pdx-vertical-thumbs">
-              {images.map((img, index) => (
-                <button
-                  type="button"
-                  key={img.id}
-                  className={`pdx-thumb ${active === index ? "selected" : ""}`}
-                  onClick={() => setActive(index)}
-                  aria-label={`Show image ${index + 1}`}
-                >
-                  <img src={img.url} alt={img.alt} />
-                </button>
-              ))}
-            </div>
-
-            <span className="pdx-side-label">
-              GALLERY
+          <div className="pdx-gallery-heading">
+            <span>PRODUCT VIEW</span>
+            <span>
+              {String(active + 1).padStart(2, "0")} /{" "}
+              {String(images.length || 1).padStart(2, "0")}
             </span>
-
           </div>
 
           <div className="pdx-slider">
-
             {currentImage ? (
               <img
                 key={currentImage.url}
@@ -142,17 +124,15 @@ export default function ProductDetail() {
               />
             ) : (
               <div className="pdx-no-image">
-                <ImageIcon size={40} />
+                <ImageIcon size={42} />
                 <span>Product image coming soon</span>
               </div>
             )}
 
             <div className="pdx-image-top">
-              <span>01 — KALPTREE</span>
+              <span>THE KALPTREE EDIT</span>
               {discount > 0 && (
-                <span className="pdx-discount">
-                  {discount}% OFF
-                </span>
+                <span className="pdx-discount">{discount}% OFF</span>
               )}
             </div>
 
@@ -164,7 +144,7 @@ export default function ProductDetail() {
                   aria-label="Previous image"
                   type="button"
                 >
-                  <ChevronLeft size={21} />
+                  <ChevronLeft size={23} />
                 </button>
 
                 <button
@@ -173,7 +153,7 @@ export default function ProductDetail() {
                   aria-label="Next image"
                   type="button"
                 >
-                  <ChevronRight size={21} />
+                  <ChevronRight size={23} />
                 </button>
 
                 <div className="pdx-slider-bottom">
@@ -188,24 +168,37 @@ export default function ProductDetail() {
                       />
                     ))}
                   </div>
-
-                  <span>
-                    {String(active + 1).padStart(2, "0")} /{" "}
-                    {String(images.length).padStart(2, "0")}
-                  </span>
+                  <span>EXPLORE IMAGES</span>
                 </div>
               </>
             )}
+          </div>
 
+          <div className="pdx-thumbnails">
+            {images.map((img, index) => (
+              <button
+                type="button"
+                key={img.id}
+                className={`pdx-thumb ${active === index ? "selected" : ""}`}
+                onClick={() => setActive(index)}
+                aria-label={`Show image ${index + 1}`}
+              >
+                <img src={img.url} alt={img.alt} />
+              </button>
+            ))}
+          </div>
+
+          <div className="pdx-gallery-caption">
+            <Leaf size={15} />
+            <span>DISCOVER THE DETAILS. LOVE THE DIFFERENCE.</span>
           </div>
         </div>
 
-        {/* PRODUCT DETAILS */}
+        {/* PRODUCT INFORMATION */}
         <div className="pdx-details">
-
           <div className="pdx-intro">
             <span className="pdx-overline">
-              <Leaf size={14} />
+              <i />
               {product.category_name || "THE KALPTREE COLLECTION"}
             </span>
 
@@ -231,13 +224,11 @@ export default function ProductDetail() {
               )}
 
             {discount > 0 && (
-              <span className="pdx-save">
-                SAVE {discount}%
-              </span>
+              <span className="pdx-save">SAVE {discount}%</span>
             )}
           </div>
 
-          <div className="pdx-rule" />
+          <div className="pdx-divider" />
 
           {product.pack_size && (
             <div className="pdx-spec">
@@ -248,22 +239,17 @@ export default function ProductDetail() {
 
           {product.description && (
             <div className="pdx-description">
-              <span className="pdx-section-label">
-                ABOUT THIS PRODUCT
-              </span>
+              <span className="pdx-section-label">PRODUCT STORY</span>
               <p>{product.description}</p>
             </div>
           )}
 
           <div className="pdx-availability">
             <span className={available ? "pdx-green-dot" : "pdx-red-dot"} />
-            {available
-              ? "Ready to be added to your bag"
-              : "Currently out of stock"}
+            {available ? "Available for purchase" : "Currently out of stock"}
           </div>
 
           <div className="pdx-buy-area">
-
             <div className="pdx-qty">
               <button
                 type="button"
@@ -299,22 +285,23 @@ export default function ProductDetail() {
             >
               <ShoppingBag size={18} />
               {available ? "ADD TO BAG" : "OUT OF STOCK"}
-              {available && <ArrowRight size={17} />}
+              {available && <ArrowRight size={18} />}
             </button>
-
           </div>
 
           {added && (
             <div className="pdx-success">
               <Check size={16} />
               Added successfully.
-              <Link to="/cart">View your bag <ArrowRight size={14} /></Link>
+              <Link to="/cart">
+                View your bag <ArrowRight size={14} />
+              </Link>
             </div>
           )}
 
           <div className="pdx-services">
             <div>
-              <Truck size={20} />
+              <span className="pdx-service-icon"><Truck size={20} /></span>
               <span>
                 <strong>Delivery information</strong>
                 <small>Shipping confirmed by our team</small>
@@ -322,7 +309,7 @@ export default function ProductDetail() {
             </div>
 
             <div>
-              <ShieldCheck size={20} />
+              <span className="pdx-service-icon"><ShieldCheck size={20} /></span>
               <span>
                 <strong>Customer assistance</strong>
                 <small>We're here to help with your order</small>
@@ -335,11 +322,8 @@ export default function ProductDetail() {
             Always follow the product label and consult a qualified
             professional when appropriate.
           </div>
-
         </div>
-
       </section>
-
     </main>
   );
 }
