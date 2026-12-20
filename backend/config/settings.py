@@ -133,10 +133,13 @@ STORAGES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS
-cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+cors_origins = os.getenv(
+    "CORS_ALLOWED_ORIGINS",
+    "http://localhost:5173"
+)
 
 CORS_ALLOWED_ORIGINS = [
-    x.strip()
+    x.strip().rstrip("/")
     for x in cors_origins.split(",")
     if x.strip()
 ]
