@@ -1,5 +1,8 @@
+
 import os
 from pathlib import Path
+from urllib.parse import urlparse, unquote
+
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -8,13 +11,30 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-me-before-deployment")
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
-ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if x.strip()]
+
+ALLOWED_HOSTS = [
+    x.strip()
+    for x in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if x.strip()
+]
 
 INSTALLED_APPS = [
-    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
-    "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "rest_framework", "corsheaders", "categories", "products", "customers", "orders",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "cloudinary",
+    "cloudinary_storage",
+    "rest_framework",
+    "corsheaders",
+    "categories",
+    "products",
+    "customers",
+    "orders",
 ]
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -26,23 +46,30 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
 ROOT_URLCONF = "config.urls"
+
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
     "DIRS": [],
     "APP_DIRS": True,
-    "OPTIONS": {"context_processors": [
-        "django.template.context_processors.debug", "django.template.context_processors.request",
-        "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages",
-    ]},
+    "OPTIONS": {
+        "context_processors": [
+            "django.template.context_processors.debug",
+            "django.template.context_processors.request",
+            "django.contrib.auth.context_processors.auth",
+            "django.contrib.messages.context_processors.messages",
+        ],
+    },
 }]
+
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+# DATABASE
 database_url = os.getenv("DATABASE_URL", "").strip()
+
 if database_url:
-    # Neon PostgreSQL: keep DATABASE_URL in the backend host's environment,
-    # never commit credentials to Git. The pooler URL is suitable for app traffic.
     DATABASES = {
         "default": dj_database_url.parse(
             database_url,
@@ -52,31 +79,73 @@ if database_url:
         )
     }
 else:
-    # SQLite is only the convenient local-development fallback.
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
+# PASSWORD VALIDATION
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
 LANGUAGE_CODE = "en-in"
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
+
+# STATIC FILES
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+
+# CLOUDINARY CONFIGURATION
+cloudinary_url = os.getenv("CLOUDINARY_URL", "").strip()
+parsed_cloudinary_url = urlparse(cloudinary_url)
+
+if (
+    parsed_cloudinary_url.scheme != "cloudinary"
+    or not parsed_cloudinary_url.hostname
+    or not parsed_cloudinary_url.username
+    or not parsed_cloudinary_url.password
+):
+    raise RuntimeError("CLOUDINARY_URL is missing or invalid.")
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": parsed_cloudinary_url.hostname,
+    "API_KEY": unquote(parsed_cloudinary_url.username),
+    "API_SECRET": unquote(parsed_cloudinary_url.password),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# CORS
 cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
-CORS_ALLOWED_ORIGINS = [x.strip() for x in cors_origins.split(",") if x.strip()]
 
+CORS_ALLOWED_ORIGINS = [
+    x.strip()
+    for x in cors_origins.split(",")
+    if x.strip()
+]
+
+# REST FRAMEWORK
 REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny"
+    ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 24,
 }
