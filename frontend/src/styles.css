@@ -289,3 +289,50 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}body{background:var(--k4-pap
   .kt-store-home--product-first .kt-store-note>p{font-size:15px}
   .kt-store-home--product-first .kt-store-note>a{font-size:7px;margin-left:0}
 }
+
+.detail-gallery {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.product-thumbnail {
+  width: 78px;
+  height: 78px;
+  padding: 3px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #fff;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.product-thumbnail.active {
+  border: 2px solid #012D0E;
+}
+
+.product-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .product-thumbnails {
+    gap: 9px;
+  }
+
+  .product-thumbnail {
+    width: 65px;
+    height: 65px;
+  }
+}
