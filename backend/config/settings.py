@@ -159,10 +159,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # CORS
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "https://thekalptree.in",
+    "https://www.thekalptree.in",
 ]
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^https://website(-[a-z0-9]+)?-kalptree1\.vercel\.app$",
+    r"^https://website-[a-z0-9-]+\.vercel\.app$",
 ]
 
 CORS_ALLOW_METHODS = [
