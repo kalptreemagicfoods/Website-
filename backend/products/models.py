@@ -1,9 +1,17 @@
+
 from django.db import models
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 
+
 class Product(models.Model):
-    category = models.ForeignKey("categories.Category", on_delete=models.SET_NULL, null=True, blank=True, related_name="products")
+    category = models.ForeignKey(
+        "categories.Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="products"
+    )
     title = models.CharField(max_length=220)
     slug = models.SlugField(max_length=240, unique=True, blank=True)
     sku = models.CharField(max_length=80, unique=True)
@@ -35,7 +43,9 @@ class Product(models.Model):
     def clean(self):
         super().clean()
         if self.mrp is not None and self.mrp < self.price:
-            raise ValidationError({"mrp": "MRP must be equal to or greater than the selling price."})
+            raise ValidationError({
+                "mrp": "MRP must be equal to or greater than the selling price."
+            })
 
     @property
     def discount_percentage(self):
@@ -49,3 +59,20 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.sku})"
+
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="gallery_images"
+    )
+    image = models.ImageField(upload_to="products/gallery/")
+    image_alt = models.CharField(max_length=220, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.product.title} - Image {self.pk}"
