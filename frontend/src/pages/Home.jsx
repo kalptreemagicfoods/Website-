@@ -1,9 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronRight,
   Leaf,
   Truck,
   ShieldCheck,
@@ -32,12 +32,30 @@ export default function Home() {
   const [activeFaq, setActiveFaq] = useState(0);
 
   const faqs = [
-    { q: "What is Kalptree?", a: "Kalptree brings natural wellness products inspired by traditional ingredients and thoughtful everyday living." },
-    { q: "What products can I find at Kalptree?", a: "Explore the products currently listed in our store, including natural powders and other wellness essentials. Our available collection is updated on the website." },
-    { q: "How should I use herbal powders?", a: "Usage depends on the product. Please follow the directions and serving information printed on the product packaging." },
-    { q: "Are Kalptree products suitable for everyone?", a: "Individual needs can vary. If you are pregnant, taking medication, or have a medical condition, speak with a qualified healthcare professional before using a new supplement or herbal product." },
-    { q: "Where can I place an order?", a: "Browse the collection, select the product you want, add it to your cart and follow the checkout steps to place your order." },
-    { q: "How can I get help with my order?", a: "For help with an order or a product query, please use the contact details available on the Kalptree website." },
+    {
+      q: "What is Kalptree?",
+      a: "Kalptree brings natural wellness products inspired by traditional ingredients and thoughtful everyday living.",
+    },
+    {
+      q: "What products can I find at Kalptree?",
+      a: "Explore the products currently listed in our store, including natural powders and other wellness essentials. Our available collection is updated on the website.",
+    },
+    {
+      q: "How should I use herbal powders?",
+      a: "Usage depends on the product. Please follow the directions and serving information printed on the product packaging.",
+    },
+    {
+      q: "Are Kalptree products suitable for everyone?",
+      a: "Individual needs can vary. If you are pregnant, taking medication, or have a medical condition, speak with a qualified healthcare professional before using a new supplement or herbal product.",
+    },
+    {
+      q: "Where can I place an order?",
+      a: "Browse the collection, select the product you want, add it to your cart and follow the checkout steps to place your order.",
+    },
+    {
+      q: "How can I get help with my order?",
+      a: "For help with an order or a product query, please use the contact details available on the Kalptree website.",
+    },
   ];
 
   useEffect(() => {
@@ -73,7 +91,9 @@ export default function Home() {
       .catch((err) => {
         console.error("Store loading error:", err);
         if (isMounted) {
-          setError("We couldn't load the collection right now. Please refresh in a moment.");
+          setError(
+            "We couldn't load the collection right now. Please refresh in a moment."
+          );
         }
       })
       .finally(() => {
@@ -204,7 +224,7 @@ export default function Home() {
           position: relative;
           background-image:
             linear-gradient(90deg, rgba(243,241,233,.15), transparent 25%),
-            url("https://images.unsplash.com/photo-1547592180-85f173990554?w=1400&q=90");
+            url("/1st.jpeg");
           background-size: cover;
           background-position: center;
         }
@@ -587,51 +607,84 @@ export default function Home() {
           color: var(--muted);
         }
 
-
-        /* FAQ - distinct from the other homepage sections */
+        /* FAQ */
         .kt-faq {
           padding: 76px 0 82px;
           background: #f2f4ed;
           border-top: 1px solid var(--line);
           border-bottom: 1px solid var(--line);
         }
+
         .kt-faq-layout {
           display: grid;
           grid-template-columns: .78fr 1.22fr;
           gap: clamp(35px, 7vw, 100px);
           align-items: start;
         }
+
         .kt-faq-intro { position: sticky; top: 35px; }
+
         .kt-faq-intro h2 {
           margin: 16px 0 14px;
           color: var(--ink);
           font: 400 clamp(32px, 4vw, 48px)/1.15 'Playfair Display', Georgia, serif;
           letter-spacing: -1px;
         }
+
         .kt-faq-intro h2 em { color: var(--green); font-weight: 400; }
+
         .kt-faq-intro p {
           max-width: 310px;
           color: var(--muted);
           font-size: 12px;
           line-height: 1.9;
         }
+
         .kt-faq-list { border-top: 1px solid #d9ded4; }
         .kt-faq-item { border-bottom: 1px solid #d9ded4; }
+
         .kt-faq-question {
-          width: 100%; display: flex; justify-content: space-between; align-items: center;
-          gap: 20px; padding: 21px 0; border: 0; background: transparent;
-          color: var(--ink); text-align: left; cursor: pointer;
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 20px;
+          padding: 21px 0;
+          border: 0;
+          background: transparent;
+          color: var(--ink);
+          text-align: left;
+          cursor: pointer;
           font: 600 13px 'DM Sans', sans-serif;
         }
+
         .kt-faq-toggle {
-          width: 29px; height: 29px; display: grid; place-items: center; flex-shrink: 0;
-          border: 1px solid #cbd6ca; border-radius: 50%; color: var(--green);
-          font-size: 18px; line-height: 1; transition: .25s ease;
+          width: 29px;
+          height: 29px;
+          display: grid;
+          place-items: center;
+          flex-shrink: 0;
+          border: 1px solid #cbd6ca;
+          border-radius: 50%;
+          color: var(--green);
+          font-size: 18px;
+          line-height: 1;
+          transition: .25s ease;
         }
+
         .kt-faq-question[aria-expanded="true"] .kt-faq-toggle {
-          background: var(--green); color: #fff; border-color: var(--green); transform: rotate(45deg);
+          background: var(--green);
+          color: #fff;
+          border-color: var(--green);
+          transform: rotate(45deg);
         }
-        .kt-faq-answer { padding: 0 48px 20px 0; color: #68766e; font-size: 12px; line-height: 1.9; }
+
+        .kt-faq-answer {
+          padding: 0 48px 20px 0;
+          color: #68766e;
+          font-size: 12px;
+          line-height: 1.9;
+        }
 
         @keyframes ktSpin {
           to { transform: rotate(360deg); }
@@ -689,9 +742,7 @@ export default function Home() {
             gap: 9px;
           }
 
-          .kt-quick-card {
-            padding: 10px 13px;
-          }
+          .kt-quick-card { padding: 10px 13px; }
 
           .kt-quick-card img {
             width: 60px;
@@ -789,15 +840,18 @@ export default function Home() {
       <section className="kt-hero">
         <div className="kt-hero-copy">
           <span className="kt-eyebrow">NATURAL WELLNESS BY KALPTREE</span>
+
           <h1>
             Nature's goodness
             <br />
             for <em>everyday living.</em>
           </h1>
+
           <p>
             Discover thoughtfully sourced herbal powders and wellness essentials
             inspired by nature and traditional ingredients.
           </p>
+
           <Link to="/shop" className="kt-primary-btn">
             EXPLORE COLLECTION <ArrowUpRight size={16} />
           </Link>
@@ -834,7 +888,11 @@ export default function Home() {
 
         {categories.length === 0 && (
           <>
-            {["Explore the collection", "Everyday favourites", "Discover something new"].map((name, index) => (
+            {[
+              "Explore the collection",
+              "Everyday favourites",
+              "Discover something new",
+            ].map((name, index) => (
               <Link to="/shop" className="kt-quick-card" key={name}>
                 <img src={categoryImages[index]} alt="" loading="lazy" />
                 <span>
@@ -856,6 +914,7 @@ export default function Home() {
             <h2>Explore our <em>wellness range.</em></h2>
             <p>Find natural essentials for your everyday routine.</p>
           </div>
+
           <Link to="/shop" className="kt-text-link">
             VIEW ALL <ArrowRight size={15} />
           </Link>
@@ -873,11 +932,13 @@ export default function Home() {
                 alt={cat.name}
                 loading="lazy"
               />
+
               <div className="kt-collection-info">
                 <div>
                   <small>DISCOVER KALPTREE</small>
                   <b>{cat.name}</b>
                 </div>
+
                 <span className="kt-collection-arrow">
                   <ArrowUpRight size={17} />
                 </span>
@@ -898,6 +959,7 @@ export default function Home() {
               <h2>Explore our <em>products.</em></h2>
               <p>Discover herbal powders and natural wellness essentials.</p>
             </div>
+
             <Link to="/shop" className="kt-text-link">
               SHOP ALL PRODUCTS <ArrowRight size={15} />
             </Link>
@@ -936,7 +998,9 @@ export default function Home() {
             <div className="kt-empty">
               <Leaf size={30} color="#006669" />
               <h3>Your next favourite is on its way.</h3>
-              <p>Products published by the store team will appear here automatically.</p>
+              <p>
+                Products published by the store team will appear here automatically.
+              </p>
               <Link to="/shop">
                 EXPLORE THE STORE <ArrowUpRight size={15} />
               </Link>
@@ -949,31 +1013,41 @@ export default function Home() {
       <section className="kt-editorial kt-wrap">
         <div className="kt-editorial-copy">
           <span className="kt-eyebrow">A LITTLE ABOUT KALPTREE</span>
+
           <h2>
             Ancient wisdom.
             <br />
             <em>Everyday wellness.</em>
           </h2>
+
           <p>
             Kalptree brings together nature-inspired products rooted in traditional
             ingredients and made to fit thoughtfully into modern everyday routines.
           </p>
+
           <Link to="/shop" className="kt-primary-btn">
             EXPLORE PRODUCTS <MoveUpRight size={16} />
           </Link>
         </div>
+
         <div className="kt-editorial-image" />
       </section>
-
 
       {/* FAQ */}
       <section className="kt-faq">
         <div className="kt-wrap kt-faq-layout">
           <div className="kt-faq-intro">
             <span className="kt-eyebrow">NEED TO KNOW</span>
-            <h2>A few things,<br /><em>answered.</em></h2>
-            <p>Find quick answers about Kalptree, our products and placing an order.</p>
+            <h2>
+              A few things,
+              <br />
+              <em>answered.</em>
+            </h2>
+            <p>
+              Find quick answers about Kalptree, our products and placing an order.
+            </p>
           </div>
+
           <div className="kt-faq-list">
             {faqs.map((faq, index) => (
               <div className="kt-faq-item" key={faq.q}>
@@ -981,12 +1055,19 @@ export default function Home() {
                   type="button"
                   className="kt-faq-question"
                   aria-expanded={activeFaq === index}
-                  onClick={() => setActiveFaq(activeFaq === index ? -1 : index)}
+                  onClick={() =>
+                    setActiveFaq(activeFaq === index ? -1 : index)
+                  }
                 >
                   <span>{faq.q}</span>
-                  <span className="kt-faq-toggle" aria-hidden="true">+</span>
+                  <span className="kt-faq-toggle" aria-hidden="true">
+                    +
+                  </span>
                 </button>
-                {activeFaq === index && <div className="kt-faq-answer">{faq.a}</div>}
+
+                {activeFaq === index && (
+                  <div className="kt-faq-answer">{faq.a}</div>
+                )}
               </div>
             ))}
           </div>
@@ -996,7 +1077,9 @@ export default function Home() {
       {/* BENEFITS */}
       <section className="kt-benefits kt-wrap">
         <div className="kt-benefit">
-          <span className="kt-benefit-icon"><Truck size={20} /></span>
+          <span className="kt-benefit-icon">
+            <Truck size={20} />
+          </span>
           <span>
             <b>Delivery across India</b>
             <small>Your favourites, delivered to you</small>
@@ -1004,7 +1087,9 @@ export default function Home() {
         </div>
 
         <div className="kt-benefit">
-          <span className="kt-benefit-icon"><ShieldCheck size={20} /></span>
+          <span className="kt-benefit-icon">
+            <ShieldCheck size={20} />
+          </span>
           <span>
             <b>Nature-inspired products</b>
             <small>Rooted in traditional ingredients</small>
@@ -1012,7 +1097,9 @@ export default function Home() {
         </div>
 
         <div className="kt-benefit">
-          <span className="kt-benefit-icon"><RefreshCw size={20} /></span>
+          <span className="kt-benefit-icon">
+            <RefreshCw size={20} />
+          </span>
           <span>
             <b>Easy order support</b>
             <small>We're here to help with your purchase</small>
