@@ -219,16 +219,23 @@ export default function Home() {
           transform: translateY(-2px);
         }
 
-        .kt-hero-visual {
-          height: 430px;
-          position: relative;
-          background-image:
-            linear-gradient(90deg, rgba(243,241,233,.15), transparent 25%),
-            url("/1st.jpeg");
-          background-size: cover;
-          background-position: center;
-        }
+     .kt-hero-visual {
+  height: 500px;
+  width: 100%;
+  position: relative;
+  background-image: url("/1st.jpeg");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s ease;
+}
 
+@media (max-width: 700px) {
+  .kt-hero-visual {
+    height: 300px;
+    background-size: 100% 100%;
+  }
+}
         .kt-hero-visual:after {
           content: "";
           position: absolute;
